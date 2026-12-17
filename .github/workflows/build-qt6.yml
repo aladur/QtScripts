@@ -12,7 +12,7 @@ jobs:
     strategy:
       matrix:
         os: [ 2022 ]
-        qt-version: [ 6.12.1 ]
+        qt-version: [ 6.8.6 ]
       fail-fast: false
     runs-on: windows-${{ matrix.os }}
     env:
@@ -40,10 +40,12 @@ jobs:
         shell: bash
         if: ${{ startsWith( matrix.qt-version, '6' ) }}
         run: |
+          file=ninja.zip
           mkdir $BUILD_DIR
           mkdir bin; cd bin
-          curl -sS -L https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip >ninja.zip
-          unzip ninja.zip
+          curl -sS -L https://github.com/ninja-build/ninja/releases/download/v1.12.1/ninja-win.zip >$file
+          powershell.exe -NoProfile -NonInteractive -Command \
+          "Expand-Archive -LiteralPath '$file' -DestinationPath . -Force"
           PATH=`pwd`:$PATH
           cd ..
           ./downloadAndRebuildQt.sh -s -D $BUILD_DIR -V ${{ matrix.os }} -v $QT_VERSION -p x64

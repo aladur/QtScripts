@@ -42,10 +42,12 @@ jobs:
         if: ${{ startsWith( matrix.qt-version, '5' ) }}
         run: |
           JOMZIP=jom_1_1_4.zip
+          file=jom.zip
           mkdir $BUILD_DIR
           mkdir bin; cd bin
-          curl -sS -L http://download.qt.io/official_releases/jom/$JOMZIP >jom.zip
-          unzip jom.zip
+          curl -sS -L http://download.qt.io/official_releases/jom/$JOMZIP >$file
+          powershell.exe -NoProfile -NonInteractive -Command \
+          "Expand-Archive -LiteralPath '$file' -DestinationPath . -Force"
           PATH=`pwd`:$PATH
           cd ..
           ./downloadAndRebuildQt.sh -s -D $BUILD_DIR -V ${{ matrix.os }} -v $QT_VERSION -p Win32_x64
